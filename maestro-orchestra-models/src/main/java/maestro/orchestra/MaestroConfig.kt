@@ -13,6 +13,7 @@ data class MaestroConfig(
     val onFlowStart: MaestroOnFlowStart? = null,
     val onFlowComplete: MaestroOnFlowComplete? = null,
     val properties: Map<String, String> = emptyMap(),
+    val extension: String? = null,  // Browser extension path for web testing
 ) {
 
     fun evaluateScripts(jsEngine: JsEngine): MaestroConfig {

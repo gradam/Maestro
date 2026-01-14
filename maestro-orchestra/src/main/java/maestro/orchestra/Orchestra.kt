@@ -341,7 +341,7 @@ class Orchestra(
             is ExtractTextWithAICommand -> extractTextWithAICommand(command, maestroCommand)
             is InputTextCommand -> inputTextCommand(command)
             is InputRandomCommand -> inputTextRandomCommand(command)
-            is LaunchAppCommand -> launchAppCommand(command)
+            is LaunchAppCommand -> launchAppCommand(command, config)
             is SetPermissionsCommand -> setPermissionsCommand(command)
             is OpenLinkCommand -> openLinkCommand(command, config)
             is PressKeyCommand -> pressKeyCommand(command)
@@ -978,7 +978,7 @@ class Orchestra(
         return true
     }
 
-    private fun launchAppCommand(command: LaunchAppCommand): Boolean {
+    private fun launchAppCommand(command: LaunchAppCommand, config: MaestroConfig?): Boolean {
         try {
             if (command.clearKeychain == true) {
                 maestro.clearKeychain()
@@ -1001,9 +1001,14 @@ class Orchestra(
         }
 
         try {
+            // Build launch arguments, adding extension if configured
+            val launchArgs = buildMap {
+                command.launchArguments?.let { putAll(it) }
+                config?.extension?.let { put("extension", it) }
+            }
             maestro.launchApp(
                 appId = command.appId,
-                launchArguments = command.launchArguments ?: emptyMap(),
+                launchArguments = launchArgs,
                 stopIfRunning = command.stopApp ?: true
             )
         } catch (e: Exception) {

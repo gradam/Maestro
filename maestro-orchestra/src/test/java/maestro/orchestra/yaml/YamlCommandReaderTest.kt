@@ -780,6 +780,36 @@ internal class YamlCommandReaderTest {
         )
     }
 
+    @Test
+    fun config_extension_relative(
+        @YamlFile("031_config_extension_relative_path.yaml") commands: List<Command>
+    ) {
+        val configCommand = commands[0] as ApplyConfigurationCommand
+        assertThat(configCommand.config.appId).isEqualTo("https://example.com")
+        // Extension path is resolved to absolute path relative to the flow file
+        assertThat(configCommand.config.extension).isNotNull()
+        assertThat(configCommand.config.extension).endsWith("my-extension")
+    }
+
+    @Test
+    fun config_extension_absolute(
+        @YamlFile("032_config_extension_absolute_path.yaml") commands: List<Command>
+    ) {
+        val configCommand = commands[0] as ApplyConfigurationCommand
+        assertThat(configCommand.config.appId).isEqualTo("https://example.com")
+        // Absolute paths stay absolute
+        assertThat(configCommand.config.extension).isEqualTo("/absolute/path/to/extension")
+    }
+
+    @Test
+    fun config_extension_none(
+        @YamlFile("033_config_extensions_none.yaml") commands: List<Command>
+    ) {
+        val configCommand = commands[0] as ApplyConfigurationCommand
+        assertThat(configCommand.config.appId).isEqualTo("https://example.com")
+        assertThat(configCommand.config.extension).isNull()
+    }
+
 
     private fun commands(vararg commands: Command): List<MaestroCommand> =
         commands.map(::MaestroCommand).toList()

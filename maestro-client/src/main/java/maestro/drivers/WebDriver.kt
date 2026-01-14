@@ -49,6 +49,7 @@ class WebDriver(
     private var maestroWebScript: String? = null
     private var lastSeenWindowHandles = setOf<String>()
     private var injectedArguments: Map<String, Any> = emptyMap()
+    private var pendingExtension: String? = null
 
     private var webScreenRecorder: WebScreenRecorder? = null
 
@@ -65,7 +66,8 @@ class WebDriver(
     }
 
     override fun open() {
-        seleniumDriver = seleniumFactory.create()
+        seleniumDriver = seleniumFactory.create(pendingExtension)
+        pendingExtension = null  // Clear after use
 
         try {
             seleniumDriver
@@ -165,6 +167,8 @@ class WebDriver(
         appId: String,
         launchArguments: Map<String, Any>,
     ) {
+        // Extract extension from launchArguments (passed from config via Orchestra)
+        pendingExtension = launchArguments["extension"] as? String
         injectedArguments = injectedArguments + launchArguments
 
         open()

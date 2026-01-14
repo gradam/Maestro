@@ -1,0 +1,4 @@
+url: https://example.com
+extension: /absolute/path/to/extension
+---
+- launchApp

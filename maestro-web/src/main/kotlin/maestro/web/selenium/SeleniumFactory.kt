@@ -4,6 +4,6 @@ import org.openqa.selenium.WebDriver
 
 interface SeleniumFactory {
 
-    fun create(): WebDriver
+    fun create(extension: String? = null): WebDriver
 
 }

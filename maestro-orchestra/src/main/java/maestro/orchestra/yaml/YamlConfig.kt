@@ -8,6 +8,7 @@ import maestro.orchestra.MaestroCommand
 import maestro.orchestra.MaestroConfig
 import maestro.orchestra.MaestroOnFlowComplete
 import maestro.orchestra.MaestroOnFlowStart
+import java.io.File
 import java.nio.file.Path
 
 // Exception for config field validation errors
@@ -19,13 +20,14 @@ class ConfigParseError(
 data class YamlConfig(
     val name: String?,
     @JsonAlias("appId") private val _appId: String?,
-    
+
     val url: String?, // Raw url from YAML - preserved to distinguish web vs app configs
     val tags: List<String>? = emptyList(),
     val env: Map<String, String> = emptyMap(),
     val onFlowStart: YamlOnFlowStart?,
     val onFlowComplete: YamlOnFlowComplete?,
     val properties: Map<String, String> = emptyMap(),
+    val extension: String? = null,  // Browser extension path for web testing
     private val ext: MutableMap<String, Any?> = mutableMapOf<String, Any?>()
 ) {
 
@@ -46,6 +48,7 @@ data class YamlConfig(
     }
 
     fun toCommand(flowPath: Path): MaestroCommand {
+        val resolvedExtension = resolveExtensionPath(extension, flowPath)
         val config = MaestroConfig(
             appId = appId,  // maestro-cli uses url as appId for web flows
             name = name,
@@ -53,9 +56,21 @@ data class YamlConfig(
             ext = ext.toMap(),
             onFlowStart = onFlowStart(flowPath),
             onFlowComplete = onFlowComplete(flowPath),
-            properties = properties
+            properties = properties,
+            extension = resolvedExtension
         )
         return MaestroCommand(ApplyConfigurationCommand(config))
+    }
+
+    private fun resolveExtensionPath(extension: String?, flowPath: Path): String? {
+        return extension?.let { path ->
+            val file = File(path)
+            if (file.isAbsolute) {
+                file.canonicalPath
+            } else {
+                flowPath.parent.resolve(path).toFile().canonicalPath
+            }
+        }
     }
 
     private fun onFlowComplete(flowPath: Path): MaestroOnFlowComplete? {

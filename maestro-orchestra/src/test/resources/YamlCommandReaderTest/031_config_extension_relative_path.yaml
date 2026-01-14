@@ -1,0 +1,4 @@
+url: https://example.com
+extension: ./my-extension
+---
+- launchApp
